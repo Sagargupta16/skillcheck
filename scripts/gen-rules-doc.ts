@@ -51,8 +51,7 @@ const rows = RULES.map((r) => {
 const out = fileURLToPath(new URL("../docs/rules.md", import.meta.url));
 const text = `${HEADER}${rows}\n${FOOTER}`;
 if (process.argv.includes("--check")) {
-  // Git can check the file out with CRLF on Windows.
-  if (readFileSync(out, "utf8").replaceAll("\r\n", "\n") !== text) {
+  if (readFileSync(out, "utf8") !== text) {
     console.error("docs/rules.md is stale: run pnpm docs:rules");
     process.exit(1);
   }
