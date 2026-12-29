@@ -8,14 +8,11 @@ Conformance suite for Agent Skills (`SKILL.md`): it lints against the agentskill
 
 ```
 pnpm install
-pnpm lint
-pnpm typecheck        # also the playground, without Node types
-pnpm test
-pnpm build
+pnpm check            # lint, types (the playground without Node types), docs/rules.md, tests, both builds
 node dist/cli.js lint fixtures/valid-skill
 ```
 
-CI runs these on Linux and Windows with Node 22 and 24. Windows matters because of case-insensitive `SKILL.md` discovery and backslash paths.
+CI runs both on Linux and Windows with Node 22 and 24. Windows matters because of case-insensitive `SKILL.md` discovery and backslash paths.
 
 ## Not visible in the code
 

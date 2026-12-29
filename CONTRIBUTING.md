@@ -18,14 +18,14 @@ pnpm test
 - **Beyond-parity rules are never errors.** Warning or info only.
 - **Every rule ships with tests**, including at least one case that must NOT fire (false-positive guard).
 - Conventional commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), lowercase, imperative.
-- `pnpm lint && pnpm typecheck && pnpm test` must pass before a PR.
+- `pnpm check` must pass before a PR. CI runs the same command.
 
 ## Adding a rule
 
 1. Register it in `src/lint/registry.ts` (code, alias, severity, fixable, summary).
 2. Implement the check in `src/lint/rules.ts` (or `src/lint/index.ts` for filesystem-level checks).
 3. Add tests in `tests/lint.test.ts`.
-4. Regenerate the rule reference with `pnpm docs:rules`. CI regenerates it too and fails on any diff, so a hand-edited `docs/rules.md` will not pass.
+4. Regenerate the rule reference with `pnpm docs:rules`. `pnpm check` compares the file with the registry, so a hand-edited `docs/rules.md` will not pass.
 5. For a rule that can fire on real-world skills, run `pnpm corpus` and look at what it reports in [docs/corpus.md](docs/corpus.md). The corpus is the cheapest false-positive check there is; commit the regenerated report with the rule.
 
 ## Reporting bugs

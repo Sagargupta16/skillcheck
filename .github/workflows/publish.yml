@@ -19,10 +19,7 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+      - run: pnpm check
       - name: Check version matches release tag
         run: |
           PKG_VERSION=$(node -p "require('./package.json').version")

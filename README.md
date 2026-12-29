@@ -214,6 +214,7 @@ Picking `SKILL.md` over `skill.md` reads real directory entries rather than `rea
 
 ```bash
 pnpm install
+pnpm check       # everything CI checks: lint, types, docs/rules.md, tests, both builds
 pnpm test        # vitest: skills-ref parity, i18n names, reference parsing, workflow-command escaping
 pnpm build       # tsup -> dist/*.js, tsc --emitDeclarationOnly -> dist/*.d.ts
 pnpm lint        # biome
