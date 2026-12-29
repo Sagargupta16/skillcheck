@@ -1,14 +1,13 @@
 /** Generate docs/rules.md from the rule registry.
  *
  * CONTRIBUTING.md step 4 has always told contributors to regenerate this file;
- * this is the script it points at. CI regenerates and runs
- * `git diff --exit-code docs/rules.md`, so a new rule cannot land with a stale
- * table.
+ * this is the script it points at. `pnpm check` runs it with `--check`, which
+ * compares instead of writing, so a new rule cannot land with a stale table.
  *
  * Run with `pnpm docs:rules`. Node strips the types natively (>= 22.18), and
  * registry.ts imports only types, so nothing needs compiling first. */
 
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { RULES } from "../src/lint/registry.ts";
 
@@ -50,6 +49,15 @@ const rows = RULES.map((r) => {
 }).join("\n");
 
 const out = fileURLToPath(new URL("../docs/rules.md", import.meta.url));
-// LF regardless of platform: the file is committed and diffed in CI.
-writeFileSync(out, `${HEADER}${rows}\n${FOOTER}`, "utf8");
-console.log(`wrote ${RULES.length} rules to docs/rules.md`);
+const text = `${HEADER}${rows}\n${FOOTER}`;
+if (process.argv.includes("--check")) {
+  if (readFileSync(out, "utf8") !== text) {
+    console.error("docs/rules.md is stale: run pnpm docs:rules");
+    process.exit(1);
+  }
+  console.log(`docs/rules.md holds the ${RULES.length} rules of the registry`);
+} else {
+  // LF regardless of platform: the file is committed.
+  writeFileSync(out, text, "utf8");
+  console.log(`wrote ${RULES.length} rules to docs/rules.md`);
+}

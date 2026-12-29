@@ -45,6 +45,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "typecheck": "tsc --noEmit && tsc -p site",
+    "check": "pnpm lint && pnpm typecheck && pnpm docs:rules --check && pnpm test && pnpm build && pnpm site:build",
     "docs:rules": "node scripts/gen-rules-doc.ts",
     "site:build": "tsup --config tsup.site.config.ts",
     "site:serve": "node scripts/serve-site.ts",
