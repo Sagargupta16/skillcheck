@@ -231,9 +231,8 @@ Contributions welcome -- see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Repo | What it is |
 | --- | --- |
-| [claude-code-recipes](https://github.com/Sagargupta16/claude-code-recipes) | Copy-paste recipes for Claude Code: commands, subagents, hooks, skills, MCP integration, workflow patterns |
+| [agent-recipes](https://github.com/Sagargupta16/agent-recipes) | Copy-paste recipes for AI coding agents (Claude Code, Codex, Cursor, Copilot): task prompts as skills, subagents, hooks and MCP configs |
 | [claude-skills](https://github.com/Sagargupta16/claude-skills) | Claude Code plugin marketplace with skills for FARM stack, open source contributions, repo maintenance and portfolio management |
-| [agent-recipes](https://github.com/Sagargupta16/agent-recipes) | Copy-paste AI agent workflows for real dev tasks: code review, testing, security scanning, DevOps automation |
 | [mcp-toolkit](https://github.com/Sagargupta16/mcp-toolkit) | TypeScript middleware toolkit for MCP servers: authentication, caching, rate limiting, CORS, logging (beta) |
 | [claude-cost-optimizer](https://github.com/Sagargupta16/claude-cost-optimizer) | Strategies, benchmarks and copy-paste configs for cutting Claude Code spend |
 
