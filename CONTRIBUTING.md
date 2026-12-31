@@ -25,7 +25,7 @@ pnpm test
 1. Register it in `src/lint/registry.ts` (code, alias, severity, fixable, summary).
 2. Implement the check in `src/lint/rules.ts` (or `src/lint/index.ts` for filesystem-level checks).
 3. Add tests in `tests/lint.test.ts`.
-4. Regenerate the rule reference with `pnpm docs:rules`. `pnpm check` compares the file with the registry, so a hand-edited `docs/rules.md` will not pass.
+4. Regenerate the rule reference with `pnpm docs:rules`. `pnpm check` compares the file with the registry, so a hand-edited `docs/rules.md` will not pass. Then redraw the README pictures, which show the number of rules per group: `python scripts/build_pictures.py`.
 5. For a rule that can fire on real-world skills, run `pnpm corpus` and look at what it reports in [docs/corpus.md](docs/corpus.md). The corpus is the cheapest false-positive check there is; commit the regenerated report with the rule.
 
 ## Reporting bugs
