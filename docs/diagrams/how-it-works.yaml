@@ -37,7 +37,7 @@ nodes:
   summary: { icon: github:checklist, label: Job summary, note: "error-count, warning-count", evidence: src/cli.ts:356#emitGithubOutputs }
   badge: { icon: si:shieldsdotio, label: Badge JSON, note: shields.io endpoint, evidence: src/output/badge.ts:20#toBadge }
   sarif: { icon: tabler:file-analytics, label: SARIF 2.1.0, note: --sarif file, evidence: src/output/sarif.ts:14#toSarif }
-  scanning: { icon: github:shield-check, label: Code scanning, note: alerts in Security, align: sarif, evidence: README.md:109#upload-sarif }
+  scanning: { icon: github:shield-check, label: Code scanning, note: alerts in Security, align: sarif, evidence: action.yml:21#upload-sarif }
 
 edges:
   - pr -> action
