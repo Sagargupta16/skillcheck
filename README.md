@@ -37,9 +37,9 @@ There is nothing to install or set up. It finds every `SKILL.md` below the folde
 </p>
 
 1. **It reads the whole skill folder**: the frontmatter and the text of `SKILL.md`, the files that the text links to, `evals/evals.json` when there is one, and the names of the other skills in the tree.
-2. **Each part has its own group of rules.** Every rule has a code that never changes, and a finding points at the line that caused it: the `name:` key, the broken link.
-3. **An error is what the spec's own validator rejects.** The exception is a field that a known client reads, like `model`: the skill loads there, so it is a warning.
-4. **Errors decide the exit code.** 0 is clean, 1 means findings at or above `--fail-on` (default `error`), 2 means the run could not start: a wrong flag, path or config, or no `SKILL.md` found. Info findings never fail a run.
+2. **Each part has its own group of rules.** Every rule has a code that never changes, and a finding points at the line that caused it where there is one: the `name:` key, the broken link.
+3. **An error is what the spec's own validator rejects.** There are two differences: a field that a known client reads, like `model`, is a warning, because the skill loads there, and an invalid `evals/evals.json` is an error too.
+4. **Errors decide the exit code.** 0 is a pass. 1 means findings at or above `--fail-on` (default `error`), more warnings than `--max-warnings`, or an unknown flag or a missing argument. 2 means a wrong flag value, path or config, or no `SKILL.md` found. Info findings never fail a run.
 
 <details>
 <summary><b>Why there are two levels</b></summary>
@@ -145,6 +145,7 @@ on:
 permissions:
   contents: read
   security-events: write   # only for the upload step
+  actions: read            # the upload step needs it in a private repository
 
 jobs:
   skillcheck:
@@ -189,7 +190,7 @@ repos:
 
 The hook runs on staged `SKILL.md` files and stops the commit when one has an error. It uses `language: system` and runs the npm release through `npx`, like the action does, so it needs Node 22+ on PATH. To pin the CLI version, override the entry: `entry: npx --yes @sagargupta1610/skillcheck@0.2.10 lint`.
 
-Another hook runner can call the same command with the paths of the changed files.
+Another hook runner can call the same command with the paths of the changed `SKILL.md` files.
 
 </details>
 
