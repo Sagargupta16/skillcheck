@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.2.11] - 2027-01-01
+
+### Security
+
+- The `pretty` and `concise` formats and `eval check` printed text from a linted file as it was, so a skill name could send terminal escape sequences or start a GitHub Actions workflow command. Control characters now print as `\xNN`, and a leading `::` prints as `: :`.
+- Reading a long or crafted `SKILL.md` no longer takes quadratic time: a body with tens of thousands of links, a link made of slashes, or a long fence run followed by U+2028 each took tens of seconds or more and now finish in about a second.
+- `eval init` no longer writes through a dangling `evals/evals.json` symlink.
+
+### Fixed
+
+- A frontmatter field named like an object built-in (`constructor`, `toString`) crashed the whole run and the playground. It is now reported as an unexpected field (SC018).
+
 ## [0.2.10] - 2026-10-24
 
 ### Security
