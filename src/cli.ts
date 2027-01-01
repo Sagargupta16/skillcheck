@@ -205,7 +205,7 @@ evalCmd
     }
     for (const f of findings) {
       console.log(
-        `${f.severity === "error" ? "ERR " : "WARN"} [${f.code}] ${f.message}`,
+        `${f.severity === "error" ? "ERR " : "WARN"} [${f.code}] ${printable(f.message)}`,
       );
     }
     process.exit(findings.some((f) => f.severity === "error") ? 1 : 0);
@@ -251,7 +251,9 @@ async function loadConfig(): Promise<Config | null> {
     config = JSON.parse(raw) as Config;
   } catch (err) {
     console.error(
-      `invalid ${CONFIG_FILE}: ${err instanceof Error ? err.message : err}`,
+      printable(
+        `invalid ${CONFIG_FILE}: ${err instanceof Error ? err.message : err}`,
+      ),
     );
     process.exit(2);
   }
@@ -261,12 +263,14 @@ async function loadConfig(): Promise<Config | null> {
   }
   for (const [key, level] of Object.entries(config.rules ?? {})) {
     if (!getRule(key)) {
-      console.error(`invalid ${CONFIG_FILE}: unknown rule '${key}'`);
+      console.error(printable(`invalid ${CONFIG_FILE}: unknown rule '${key}'`));
       process.exit(2);
     }
     if (!RULE_LEVELS.includes(level)) {
       console.error(
-        `invalid ${CONFIG_FILE}: rule '${key}' has level '${level}' (expected one of: ${RULE_LEVELS.join(", ")})`,
+        printable(
+          `invalid ${CONFIG_FILE}: rule '${key}' has level '${level}' (expected one of: ${RULE_LEVELS.join(", ")})`,
+        ),
       );
       process.exit(2);
     }
@@ -392,6 +396,24 @@ async function emitGithubOutputs(results: LintResult[]): Promise<void> {
   }
 }
 
+/** Text from a linted file, made safe for a terminal or a CI log: control
+ * characters (ANSI escapes, carriage returns) are shown as `\xNN`, and no line
+ * can start an Actions workflow command. */
+function printable(value: string): string {
+  return value
+    .replace(
+      /(?![\n\t])\p{Cc}/gu,
+      (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, "0")}`,
+    )
+    .replace(/^([^\S\n]*):(?=:)/gm, "$1: ")
+    .replace(/##\[/g, "## [");
+}
+
+/** {@link printable} for a value that belongs on one line. */
+function printableLine(value: string): string {
+  return printable(value.replace(/\n/g, "\\n"));
+}
+
 function report(results: LintResult[], format: string): void {
   if (format === "json") {
     console.log(JSON.stringify(results, null, 2));
@@ -416,7 +438,7 @@ function report(results: LintResult[], format: string): void {
         const glyph =
           f.severity === "error" ? "x" : f.severity === "warning" ? "!" : "-";
         console.log(
-          `${glyph} ${r.skillDir}/${f.file}:${f.line ?? 1}: ${f.code} (${f.alias}): ${f.message}`,
+          `${glyph} ${printableLine(`${r.skillDir}/${f.file}`)}:${f.line ?? 1}: ${f.code} (${f.alias}): ${printable(f.message)}`,
         );
       }
     }
@@ -426,12 +448,13 @@ function report(results: LintResult[], format: string): void {
 
   // pretty (default)
   for (const r of results) {
-    const label = r.skillName ?? "(unnamed)";
+    const label = printableLine(r.skillName ?? "(unnamed)");
+    const dir = printableLine(r.skillDir);
     if (r.findings.length === 0) {
-      console.log(`ok   ${label}  ${r.skillDir}`);
+      console.log(`ok   ${label}  ${dir}`);
       continue;
     }
-    console.log(`\n${label}  ${r.skillDir}`);
+    console.log(`\n${label}  ${dir}`);
     for (const f of r.findings) {
       const tag =
         f.severity === "error"
@@ -439,8 +462,9 @@ function report(results: LintResult[], format: string): void {
           : f.severity === "warning"
             ? "WARN"
             : "INFO";
-      console.log(`  ${tag} [${f.code} ${f.alias}] ${f.message}`);
-      if (f.suggestion) console.log(`       fix: ${f.suggestion}`);
+      console.log(`  ${tag} [${f.code} ${f.alias}] ${printable(f.message)}`);
+      if (f.suggestion)
+        console.log(`       fix: ${printableLine(f.suggestion)}`);
     }
   }
   printTotals(results);

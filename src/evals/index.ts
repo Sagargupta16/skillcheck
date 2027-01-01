@@ -221,6 +221,10 @@ export async function initEvals(
   };
 
   await mkdir(join(skillDir, "evals"), { recursive: true });
-  await writeFile(path, `${JSON.stringify(scaffold, null, 2)}\n`, "utf8");
+  // "wx": `stat` above misses a dangling symlink, and a plain write follows it.
+  await writeFile(path, `${JSON.stringify(scaffold, null, 2)}\n`, {
+    encoding: "utf8",
+    flag: "wx",
+  });
   return path;
 }

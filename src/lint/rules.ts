@@ -122,7 +122,8 @@ export function runRules(ctx: RuleContext): Finding[] {
   const extras: string[] = [];
   for (const key of Object.keys(fm)) {
     if (SPEC_FIELDS.has(key)) continue;
-    if (key in KNOWN_EXTENSIONS) {
+    // Not `in`: a field named `constructor` or `toString` is on the prototype.
+    if (Object.hasOwn(KNOWN_EXTENSIONS, key)) {
       const ext = KNOWN_EXTENSIONS[key];
       findings.push(
         make(
@@ -459,7 +460,8 @@ function referenceChecks(
       .replace(/^\{baseDir\}\//, "") // legacy placeholder, SC108 reports it
       .replace(/^\.\//, "")
       .replace(/\\/g, "/")
-      .replace(/\/+$/, "");
+      // The lookbehind keeps a long run of slashes linear.
+      .replace(/(?<!\/)\/+$/, "");
     if (
       bundled.size > 0 &&
       !bundled.has(normalized) &&

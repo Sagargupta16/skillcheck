@@ -26,7 +26,8 @@ export function parseLinkTarget(raw: string): string {
   return (dest.split(/[#?]/)[0] ?? "").trim();
 }
 
-const FENCE_RE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+// The lookaheads stop the run from backtracking when `.*$` cannot match (U+2028).
+const FENCE_RE = /^ {0,3}(`{3,}(?!`)|~{3,}(?!~))(.*)$/;
 
 /** Blank out fenced code blocks, per CommonMark: a run of 3+ backticks or
  * tildes opens one, a bare run of the same character at least as long (or the
@@ -84,11 +85,15 @@ function* inlineLinks(text: string): Generator<{ raw: string; at: number }> {
   }
 }
 
-/** 1-based line number of a character offset. */
-function lineAt(text: string, index: number): number {
+/** 1-based line number of a character offset. Offsets must not decrease, so
+ * that a body full of links is counted once, not once per link. */
+function lineCounter(text: string): (index: number) => number {
   let line = 1;
-  for (let i = 0; i < index; i++) if (text.charCodeAt(i) === 10) line++;
-  return line;
+  let i = 0;
+  return (index) => {
+    for (; i < index; i++) if (text.charCodeAt(i) === 10) line++;
+    return line;
+  };
 }
 
 /** Every relative-file reference in a markdown body, with the line it first
@@ -101,14 +106,16 @@ export function extractBodyReferencesWithLines(
 ): BodyReference[] {
   const body = stripFencedCode(markdown);
   const refs = new Map<string, number>();
+  const linkLine = lineCounter(body);
   for (const { raw, at } of inlineLinks(body)) {
     const target = parseLinkTarget(raw);
     // Link text may wrap; anchor to the line holding the destination.
-    if (target && !refs.has(target)) refs.set(target, lineAt(body, at));
+    if (target && !refs.has(target)) refs.set(target, linkLine(at));
   }
+  const codeLine = lineCounter(body);
   for (const m of body.matchAll(CONVENTIONAL_DIR_CODE_RE)) {
     const target = (m[1] ?? "").trim();
-    if (target && !refs.has(target)) refs.set(target, lineAt(body, m.index));
+    if (target && !refs.has(target)) refs.set(target, codeLine(m.index));
   }
   return [...refs].map(([target, line]) => ({ target, line }));
 }
